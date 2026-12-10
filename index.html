@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Freshman Year in Congress: Legislative Branch Review</title>
+<meta name="claude:search" content="An interactive review game for U.S. government students on the legislative branch. The player is a newly elected member of Congress who works through decisions on House and Senate structure, the census and reapportionment, redistricting and gerrymandering with a map explorer, congressional powers, committees, how a bill becomes law, and democratic principles. Also known as a Congress simulation or civics review quiz.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+  --paper:#EEF0F4;
+  --surface:#FFFFFF;
+  --ink:#15213A;
+  --muted:#586379;
+  --line:#CBD1DC;
+  --house:#1E6B52;
+  --senate:#8B2E3C;
+  --brass:#8F6A1F;
+  --brass-soft:#F4EAD2;
+  --good:#1B6A4D;
+  --good-bg:#E3F2EA;
+  --bad:#A8302B;
+  --bad-bg:#FBE7E5;
+  --part:#7A5A12;
+  --part-bg:#FBF0D5;
+  --orange:#D9822B;
+  --purple:#6B4FA3;
+  --focus:#1D4ED8;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0E1526;
+    --surface:#172138;
+    --ink:#E9EDF6;
+    --muted:#A3AEC4;
+    --line:#33415E;
+    --house:#4FB38E;
+    --senate:#E08592;
+    --brass:#E0B85C;
+    --brass-soft:#2B2615;
+    --good:#6FD3A8;
+    --good-bg:#14352A;
+    --bad:#F19A94;
+    --bad-bg:#3B1D1D;
+    --part:#EBCB78;
+    --part-bg:#352B12;
+    --orange:#F0A055;
+    --purple:#A68BE0;
+    --focus:#8FB0FF;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0E1526;
+  --surface:#172138;
+  --ink:#E9EDF6;
+  --muted:#A3AEC4;
+  --line:#33415E;
+  --house:#4FB38E;
+  --senate:#E08592;
+  --brass:#E0B85C;
+  --brass-soft:#2B2615;
+  --good:#6FD3A8;
+  --good-bg:#14352A;
+  --bad:#F19A94;
+  --bad-bg:#3B1D1D;
+  --part:#EBCB78;
+  --part-bg:#352B12;
+  --orange:#F0A055;
+  --purple:#A68BE0;
+  --focus:#8FB0FF;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%}
+.stripe{height:8px;background:linear-gradient(90deg,var(--house) 0 50%,var(--senate) 50% 100%)}
+.wrap{max-width:760px;margin:0 auto;padding:20px 18px 56px}
+h1,h2,h3{font-family:var(--serif);line-height:1.2;margin:0}
+h1{font-size:clamp(2rem,6vw,2.8rem);font-weight:700;letter-spacing:-0.01em}
+h2{font-size:1.5rem;font-weight:700}
+h3{font-size:1.2rem;font-weight:700}
+p{margin:0 0 .8em}
+.lede{font-size:1.1rem;color:var(--muted);max-width:60ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px 22px 24px;margin-top:16px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+[tabindex="-1"]:focus{outline:none}
+.btn{font:inherit;font-weight:600;border-radius:8px;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:11px 20px;min-height:46px;cursor:pointer}
+.btn:hover{background:var(--brass-soft)}
+.btn.primary{background:var(--ink);color:var(--surface)}
+.btn.primary:hover{background:var(--ink);opacity:.9}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+
+/* run header */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin-bottom:6px}
+.top .count{font-weight:600}
+.meterbox{flex:1 1 260px;min-width:220px}
+.meterlabel{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);margin-bottom:4px}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter>span{display:block;height:100%;background:var(--brass);transition:width .4s ease}
+@media (prefers-reduced-motion: reduce){.meter>span{transition:none}}
+
+.tag{display:inline-block;font-size:.85rem;font-weight:600;color:var(--brass);border:1px solid var(--brass);border-radius:5px;padding:2px 8px;margin-right:6px}
+.phasename{font-weight:600;color:var(--muted);font-size:.95rem}
+.q{font-family:var(--serif);font-size:1.4rem;line-height:1.3;font-weight:500;margin:12px 0 16px}
+
+/* multiple choice */
+.options{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;font:inherit;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:12px 14px;min-height:48px;cursor:pointer;width:100%}
+.opt:hover:not([disabled]){border-color:var(--ink)}
+.opt[disabled]{cursor:default}
+.opt-key{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:2px solid currentColor;font-weight:700;font-size:.85rem;display:grid;place-items:center;margin-top:1px}
+.opt-text{flex:1 1 auto}
+.opt-flag{display:block;font-size:.85rem;font-weight:700;margin-top:3px}
+.opt.right{border-color:var(--good);background:var(--good-bg)}
+.opt.right .opt-flag{color:var(--good)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.wrong .opt-flag{color:var(--bad)}
+
+/* feedback */
+.fb{margin-top:18px;border-radius:8px;padding:14px 16px;border-left:6px solid}
+.fb.right{background:var(--good-bg);border-color:var(--good)}
+.fb.partial{background:var(--part-bg);border-color:var(--part)}
+.fb.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.fb strong{display:block;font-family:var(--serif);font-size:1.15rem;margin-bottom:2px}
+.fb p{margin:0}
+
+/* sort */
+.srow{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;background:var(--surface)}
+.srow.right{border-color:var(--good);background:var(--good-bg)}
+.srow.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.stext{margin:0 0 8px;font-weight:500}
+.cats{display:flex;flex-wrap:wrap;gap:8px}
+.cat{font:inherit;font-size:.95rem;font-weight:600;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:7px 14px;min-height:40px;cursor:pointer}
+.cat:hover:not([disabled]){border-color:var(--ink)}
+.cat[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.cat[disabled]{cursor:default}
+.note{margin:8px 0 0;font-size:.95rem;font-weight:600}
+.srow.wrong .note{color:var(--bad)}
+.srow.right .note{color:var(--good)}
+
+/* order */
+.ordergrid{display:grid;gap:18px}
+@media (min-width:640px){.ordergrid{grid-template-columns:1fr 1fr}}
+.ordergrid h3{font-size:1rem;margin-bottom:8px;font-family:var(--sans)}
+.steplist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.stepbtn{width:100%;text-align:left;font:inherit;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:10px 12px;min-height:46px;cursor:pointer}
+.stepbtn:hover:not([disabled]){border-color:var(--ink)}
+.stepbtn[disabled]{opacity:.4;cursor:default}
+.seqitem{display:flex;gap:10px;border:2px solid var(--ink);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.seqitem.right{border-color:var(--good);background:var(--good-bg)}
+.seqitem.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.seqnum{flex:0 0 auto;font-weight:700;color:var(--brass)}
+.empty{border:2px dashed var(--line);border-radius:8px;padding:14px;color:var(--muted)}
+.correctorder{margin:8px 0 0;padding-left:1.3em}
+
+/* map exhibit */
+.exhibit{border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:18px;background:var(--paper)}
+.exhibit h3{font-size:1.05rem;font-family:var(--sans);margin-bottom:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tab{font:inherit;font-weight:600;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:8px 14px;min-height:42px;cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.mapflex{display:grid;gap:16px}
+@media (min-width:640px){.mapflex{grid-template-columns:minmax(0,300px) 1fr;align-items:start}}
+.vgrid{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:300px;background:var(--surface)}
+.cell{position:relative;aspect-ratio:1;display:grid;place-items:center}
+.dnum{position:absolute;top:2px;left:4px;font-size:.7rem;font-weight:700;color:var(--muted)}
+.voter{width:58%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.95rem;color:#fff}
+.voter.O{background:var(--orange);color:#1A1203}
+.voter.P{background:var(--purple);color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .voter.P{color:#14101F}}
+:root[data-theme="dark"] .voter.P{color:#14101F}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;margin:10px 0 0;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:50%}
+table.tally{border-collapse:collapse;width:100%;font-size:.95rem}
+table.tally th,table.tally td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+table.tally th{font-weight:600;color:var(--muted)}
+.seats{margin-top:10px;font-weight:600}
+.shape{margin:0 0 8px;color:var(--muted)}
+
+/* results */
+.bigscore{font-family:var(--serif);font-size:3rem;font-weight:700;line-height:1}
+.bars{display:grid;gap:14px;margin:18px 0}
+.barline{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin-bottom:4px}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--house)}
+.bar.low>span{background:var(--senate)}
+.review ul{margin:6px 0 0;padding-left:1.2em}
+textarea.copybox{width:100%;min-height:150px;font:inherit;font-size:.95rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
+
+/* intro */
+.phases{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.phases label{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;background:var(--surface)}
+.phases input{width:20px;height:20px;margin-top:3px;flex:0 0 auto}
+.phases small{display:block;color:var(--muted)}
+.namefield{display:block;margin-top:14px}
+.namefield input{display:block;margin-top:4px;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:8px;width:100%;max-width:360px;background:var(--surface);color:var(--ink)}
+.small{font-size:.9rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="stripe" aria-hidden="true"></div>
+<main class="wrap" id="app"></main>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Data ---------- */
+
+var VOTERS=["OOOOO","OOOOO","OOPPP","PPOOP","PPPPO"];
+var MAPS=[
+  {name:"Map 1",shape:"Five horizontal bands, one per row.",d:["11111","22222","33333","44444","55555"]},
+  {name:"Map 2",shape:"Five vertical strips, one per column.",d:["12345","12345","12345","12345","12345"]},
+  {name:"Map 3",shape:"Irregular districts that follow no simple pattern.",d:["11111","22222","33344","53344","55554"]}
+];
+
+var STD={
+  "GOVT.7.a":"Structure and election of Congress",
+  "GOVT.6.e":"Census, reapportionment, and redistricting",
+  "GOVT.6.f":"Gerrymandering and fair elections",
+  "GOVT.7.b":"Powers, committees, and change over time",
+  "GOVT.7.c":"Democratic principles and the legislative process"
+};
+
+var PHASES=[
+ {id:"election",title:"Election night",std:"GOVT.7.a",
+  brief:"You’ve just won a seat in Congress. Before you’re sworn in, you need to know which chamber you’re joining, how long your term lasts, and why the Framers built Congress with two chambers.",
+  items:[
+   {type:"mc",review:"House terms and elections",
+    q:"You win a seat in the House of Representatives. When will you next face voters?",
+    options:["In two years","In four years","In six years","Only when you decide to run again"],ans:0,
+    why:"House members serve two-year terms, and all 435 seats are on the ballot in every even-numbered year. That short cycle keeps the House closely tied to the voters."},
+   {type:"mc",review:"Senate terms and staggered elections",
+    q:"A classmate from your state wins a Senate seat. Why will only about one-third of the Senate face voters in any one election?",
+    options:["Senators serve staggered six-year terms, so about one-third of seats are up every two years","Only senators from the largest states have to run each time","The Senate votes on which of its members must run again","Senators serve two-year terms but may only run once per decade"],ans:0,
+    why:"The Senate has 100 members, two from each state, serving six-year terms. Terms are staggered so about one-third of the seats are up every two years. That keeps the Senate steadier than the House."},
+   {type:"sort",review:"House vs. Senate structure",
+    q:"Sort each description: House, Senate, or both?",
+    cats:["House","Senate","Both"],
+    items:[
+      {t:"435 members",c:0},
+      {t:"Two members from every state",c:1},
+      {t:"Seats are based on each state’s population",c:0},
+      {t:"Six-year terms",c:1},
+      {t:"Members are chosen by voters",c:2},
+      {t:"Helps write and pass federal laws",c:2}
+    ],
+    why:"The House has 435 members, with seats divided among the states by population and two-year terms. The Senate has 100 members, two per state, with six-year terms. Both chambers are elected by voters, and both must pass a bill before it can become law."},
+   {type:"mc",review:"The Great Compromise",
+    q:"The Great Compromise gave Congress two chambers. Which two proposals did it combine?",
+    options:["The Virginia Plan (representation by population) and the New Jersey Plan (equal representation)","The Federalist and Anti-Federalist plans","The Articles of Confederation and the Bill of Rights","The Three-Fifths Compromise and the Missouri Compromise"],ans:0,
+    why:"The Virginia Plan wanted representation based on population, and the New Jersey Plan wanted equal representation for each state. The Great Compromise created a House based on population and a Senate with equal representation."}
+  ]},
+ {id:"census",title:"Census and reapportionment",std:"GOVT.6.e",
+  brief:"Ten years have passed, and the Census Bureau has counted everyone. Your state’s population has changed, and that changes how much say your state has in Congress.",
+  items:[
+   {type:"order",review:"Census, reapportionment, redistricting sequence",
+    q:"Put these steps in the order they happen after a census.",
+    steps:["The U.S. Census counts the population (every 10 years)","House seats are reapportioned among the states","Each state redraws its district lines (redistricting)","Voters elect representatives from the new districts"],
+    why:"The census comes first. Its data decides how the 435 House seats are divided among the states (reapportionment). Then each state redraws its own district lines (redistricting), and those lines are used in the next elections."},
+   {type:"mc",review:"Effects of population change on House seats",
+    q:"After a census, your state’s population grew much more slowly than the rest of the country. What is most likely to happen?",
+    options:["Your state may lose a House seat, because the 435 seats are divided by population","Your state will lose one of its senators","The House will add seats so no state loses any","Nothing changes until the next presidential election"],ans:0,
+    why:"The House stays at 435 seats, so when other states grow faster, seats shift toward them. A state that loses a House seat also loses an electoral vote. Every state keeps its two senators."},
+   {type:"mc",review:"House seats plus senators equal electoral votes",
+    q:"Your state has 9 representatives in the House. How many electoral votes does it have?",
+    options:["11","9","18","2"],ans:0,
+    why:"A state’s electoral votes equal its House seats plus its two senators: 9 + 2 = 11. That’s why reapportionment also shifts influence in presidential elections. (The Electoral College process itself comes later, with the executive branch.)"},
+   {type:"mc",review:"Reapportionment vs. redistricting",
+    q:"What is the difference between reapportionment and redistricting?",
+    options:["Reapportionment moves House seats among the states; redistricting redraws district lines inside a state","Reapportionment redraws district lines; redistricting moves House seats among the states","Reapportionment changes Senate seats; redistricting changes House seats","They are two names for the same process"],ans:0,
+    why:"Reapportionment happens between states: House seats are redistributed based on census data. Redistricting happens within a state: lines are redrawn so districts have roughly equal populations."}
+  ]},
+ {id:"maps",title:"Draw the map",std:"GOVT.6.f",
+  brief:"Your state has five House districts and 25 voters. Orange voters are 60% of the electorate and Purple voters are 40% (these are fictional parties). Click through the three maps and compare who wins. Same voters, different lines.",
+  items:[
+   {type:"mc",exhibit:"maps",review:"Packing",
+    q:"Map 1 elects 3 Purple and 2 Orange, even though Orange has 60% of the voters. Which technique does it use?",
+    options:["Packing: Orange voters are crowded into two districts, so their extra votes are wasted","Cracking: Orange voters are split up so they can’t win anywhere","Reapportionment: seats were moved to another state","None; the lines are neutral because the districts look neat"],ans:0,
+    why:"Packing concentrates one group into a few districts. Orange wins two districts 5–0, but is outnumbered in the other three. All those extra Orange votes in the packed districts don’t help win more seats."},
+   {type:"mc",exhibit:"maps",review:"Cracking",
+    q:"In Map 2, Orange wins all five seats with 60% of the vote. How?",
+    options:["Cracking: Purple voters are split across districts so they never form a majority","Packing: Purple voters are crowded into one district","The census gave Orange more House seats","It’s a fair result because the strips are the same size"],ans:0,
+    why:"Cracking splits a group across many districts so it can’t win a majority anywhere. Purple voters are 2 of 5 in every district, so Purple wins no seats even with 40% of the voters."},
+   {type:"mc",exhibit:"maps",review:"Comparing maps to the statewide vote",
+    q:"Which map comes closest to matching the statewide 60%–40% split?",
+    options:["Map 1","Map 2","Map 3","None; every map gives the same result"],ans:2,
+    why:"Map 3 gives Orange 3 seats and Purple 2, close to the 60–40 vote. Notice that the neat-looking maps (1 and 2) were the unfair ones. Shape alone doesn’t prove a map is fair, so you have to look at who wins and why."},
+   {type:"mc",review:"Consequences of gerrymandering",
+    q:"Which is a likely consequence of gerrymandering?",
+    options:["The voting power of some communities is diluted and fewer races are competitive","The House gains more seats","Senate seats shift between states","The census has to be repeated"],ans:0,
+    why:"Gerrymandering can dilute a community’s votes, reduce competitive elections, and produce a legislature that doesn’t match how people voted. That raises questions about fair representation."},
+   {type:"mc",review:"Who draws the lines",
+    q:"In many states the majority party in the legislature draws district lines. What do some states use instead to take legislators out of the process?",
+    options:["A nonpartisan or independent commission","The Senate majority leader","A new census every two years","The Electoral College"],ans:0,
+    why:"When legislators draw their own districts there is a built-in conflict of interest. Some states give all or part of the job to nonpartisan or independent commissions to reduce that problem."}
+  ]},
+ {id:"powers",title:"Powers of Congress",std:"GOVT.7.b",
+  brief:"Article I, Section 8 lists what Congress can do. Over time Congress has used its authority in broader ways, and during crises the president has sometimes overshadowed it.",
+  items:[
+   {type:"sort",review:"Expressed, implied, and denied powers",
+    q:"Sort each action: is it an expressed power, an implied power, or a power denied to Congress?",
+    cats:["Expressed","Implied","Denied"],
+    items:[
+      {t:"Declare war",c:0},
+      {t:"Coin money",c:0},
+      {t:"Levy taxes",c:0},
+      {t:"Create a national bank, even though the Constitution never mentions one",c:1},
+      {t:"Grant titles of nobility",c:2},
+      {t:"Pass a law punishing an act that was legal when it was committed",c:2}
+    ],
+    why:"Expressed powers are listed in Article I, Section 8, such as taxing, coining money, and declaring war. Implied powers come from the Necessary and Proper Clause; a national bank is the classic example. Article I, Section 9 denies Congress powers such as ex post facto laws, and Article I also bars titles of nobility."},
+   {type:"mc",review:"Necessary and Proper (Elastic) Clause",
+    q:"A member of Congress argues that a new law is “necessary and proper” for carrying out an expressed power. Which clause is she using?",
+    options:["The Necessary and Proper Clause, also called the Elastic Clause","The Commerce Clause","The Supremacy Clause","The Establishment Clause"],ans:0,
+    why:"The Necessary and Proper Clause, also called the Elastic Clause, lets Congress make laws needed to carry out its expressed powers. It is the basis for implied powers."},
+   {type:"mc",review:"Commerce Clause",
+    q:"Which clause gives Congress power over trade among the states, and has been read broadly to cover much of the national economy?",
+    options:["The Commerce Clause","The Full Faith and Credit Clause","The Due Process Clause","The Supremacy Clause"],ans:0,
+    why:"The Commerce Clause gives Congress power to regulate trade among the states. Over time it has been used to justify regulation of businesses and economic activity across the country, which expanded Congress’s reach."},
+   {type:"mc",review:"Shifts in power between Congress and the president",
+    q:"Congress was the dominant branch in the early republic, with leaders like Henry Clay. Which events later shifted power toward the president?",
+    options:["The Civil War and the Great Depression, including FDR’s New Deal","The ratification of the Constitution and the first census","The Great Compromise and the Bill of Rights","The debates over the Articles of Confederation"],ans:0,
+    why:"National crises pushed power toward the executive branch. The Civil War and the Great Depression both did, and the New Deal expanded executive agencies and gave the president and bureaucracy more influence over lawmaking."},
+   {type:"mc",review:"Presidential power in recent decades",
+    q:"Which statement best describes the balance between Congress and the president in recent decades?",
+    options:["Presidential power has grown through wartime authority and executive orders, while Congress has sometimes struggled to reassert itself on foreign policy and the budget","Congress has regained every power it lost during the New Deal","Executive orders have been banned by the Constitution","War powers have been moved to the president by amendment"],ans:0,
+    why:"In recent decades presidents have gained influence through wartime authority and executive orders. Congress has sometimes had trouble reasserting its role, especially over foreign policy and budgeting."},
+   {type:"mc",review:"Powers only the Senate holds",
+    q:"Which of these powers belongs to the Senate alone?",
+    options:["Confirming presidential appointments and approving treaties","Declaring war","Overriding a presidential veto","Coining money"],ans:0,
+    why:"Only the Senate confirms presidential appointments and approves treaties. Declaring war, coining money, and overriding vetoes are powers of Congress, which means the House takes part too."}
+  ]},
+ {id:"committees",title:"Committees and oversight",std:"GOVT.7.b",
+  brief:"Thousands of bills are introduced every Congress. Committees divide up the work, study the details, and keep watch on the executive branch.",
+  items:[
+   {type:"sort",review:"Types of committees",
+    q:"Match each description to the type of congressional committee.",
+    cats:["Standing","Select (special)","Joint","Conference"],
+    items:[
+      {t:"A permanent committee that handles one policy area, such as agriculture",c:0},
+      {t:"A temporary committee created to investigate one specific event or issue",c:1},
+      {t:"Has members from both the House and the Senate and handles shared research or administrative work",c:2},
+      {t:"Works out the differences between the House and Senate versions of the same bill",c:3}
+    ],
+    why:"Standing committees are permanent and specialize in a policy area. Select or special committees are temporary and focus on one issue. Joint committees include members of both chambers. Conference committees reconcile different House and Senate versions of a bill."},
+   {type:"mc",review:"Investigative and oversight function",
+    q:"A committee holds public hearings to question the head of a federal agency about how it spent its budget. Which function of Congress is this?",
+    options:["Oversight and investigation","Judicial review","Issuing an executive order","Overriding a veto"],ans:0,
+    why:"Congress does more than write laws. Hearings, investigations, and budget review let Congress hold the executive branch accountable. That is its oversight function."},
+   {type:"mc",review:"Impeachment process",
+    q:"The House believes a federal official has committed serious misconduct. What is the impeachment process?",
+    options:["The House brings the charges and the Senate holds the trial","The Senate brings the charges and the House holds the trial","The Supreme Court brings the charges and the Senate decides","The president decides whether the official stays in office"],ans:0,
+    why:"The House impeaches, which means it brings formal charges, and the Senate holds the trial. Congress can use this power on members of the executive and judicial branches."}
+  ]},
+ {id:"bill",title:"How a bill becomes law",std:"GOVT.7.c",
+  brief:"A group of constituents asks you to sponsor a bill. Constituents are the people you represent. Here’s what it takes to get a bill signed, and why most never make it.",
+  items:[
+   {type:"order",review:"How a bill becomes law",
+    q:"Put the steps of a bill’s journey in order.",
+    steps:["A member introduces the bill","A committee holds hearings and makes changes","The first chamber debates and votes","The second chamber passes the bill","A conference committee settles any differences between versions","The president signs the bill into law"],
+    why:"A bill is introduced, sent to committee, and then voted on by each chamber. If the House and Senate versions differ, a conference committee works out a single version. Then the bill goes to the president."},
+   {type:"mc",review:"Barriers to passing legislation",
+    q:"Where do most bills die?",
+    options:["In committee, where they never get a hearing or a vote","On the president’s desk","In the Supreme Court","In a conference committee"],ans:0,
+    why:"Most bills never leave committee. Committee members and leaders decide which bills get hearings and votes, which makes committees a major barrier to passing legislation."},
+   {type:"mc",review:"Overriding a veto",
+    q:"The president vetoes your bill. What does it take for Congress to override the veto?",
+    options:["A two-thirds vote in both the House and the Senate","A simple majority in both chambers","A two-thirds vote in the Senate alone","A ruling from the Supreme Court"],ans:0,
+    why:"Overriding a veto takes a two-thirds vote in both chambers. That bar is high, which makes the veto a strong check on Congress."},
+   {type:"mc",review:"Influence of individuals and groups",
+    q:"Which is a way that ordinary people and organized groups can influence the legislative process?",
+    options:["Contacting their representatives, joining interest groups, and testifying at hearings","Voting on bills inside committee meetings","Writing the final text of a law after it passes","Overriding vetoes by petition"],ans:0,
+    why:"Citizens and groups can contact members, testify at hearings, support interest groups, and vote. How much influence they have depends on how organized and well-resourced they are."}
+  ]},
+ {id:"principles",title:"Democratic principles",std:"GOVT.7.c",
+  brief:"Before your term ends, you present a report. How does the design of Congress reflect the ideas behind American constitutional government?",
+  items:[
+   {type:"sort",review:"Democratic principles in Congress",
+    q:"Match each feature of Congress to the principle it best shows.",
+    cats:["Representative government","Accountability","Transparency","Balance of large and small states"],
+    items:[
+      {t:"Members vote on laws on behalf of the people who elected them",c:0},
+      {t:"Voters can replace their representative every two years",c:1},
+      {t:"Hearings are open to the public and the Congressional Record is published",c:2},
+      {t:"Every state gets two senators, no matter how many people live there",c:3}
+    ],
+    why:"Congress is built on representation, accountability through regular elections, transparency through open sessions and public records, and a balance between large states (House) and small states (Senate)."},
+   {type:"mc",review:"Majority rule and minority rights",
+    q:"Congress decides through debate, compromise, and majority vote. Which pair of principles does this reflect?",
+    options:["Majority rule and protection of minority rights","Unlimited debate and unanimous consent","Rule by a single leader and loyalty to a party","Federalism and executive privilege"],ans:0,
+    why:"Majority vote decides the outcome, but debate and amendments give minority views a chance to be heard. That is majority rule with protection for minority rights."},
+   {type:"mc",review:"Protecting against tyranny of the majority",
+    q:"Congress is designed to respond to the will of the people and to protect against the tyranny of the majority. Which feature most directly protects against it?",
+    options:["Two chambers with different terms and ways of representing people, so a majority in one chamber must still persuade the other","Letting one chamber pass laws without the other","Removing term lengths so members never face voters","Giving the president power to dissolve Congress"],ans:0,
+    why:"Because the House and Senate differ in size, terms, and whom they represent, a fast-moving majority in one chamber still has to win over the other. That slows hasty action and protects minority interests."}
+  ]}
+];
+
+/* flatten */
+PHASES.forEach(function(p){p.items.forEach(function(it){it.phase=p.id;it.phaseObj=p;it.std=p.std;});});
+
+/* ---------- Helpers ---------- */
+
+var app=document.getElementById("app");
+var S={view:"intro",run:null,name:"",selected:{}};
+var mapTab=0;
+PHASES.forEach(function(p){S.selected[p.id]=true;});
+
+function h(tag,props,kids){
+  var e=document.createElement(tag);
+  if(props){for(var k in props){
+    if(k==="class")e.className=props[k];
+    else if(k==="text")e.textContent=props[k];
+    else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),props[k]);
+    else e.setAttribute(k,props[k]);
+  }}
+  (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c);});
+  return e;
+}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function clear(n){while(n.firstChild)n.removeChild(n.firstChild);}
+function pct(x){return Math.round(x*100);}
+
+/* ---------- Run control ---------- */
+
+function startRun(items,mode){
+  var run={items:items,steps:[],p:0,results:[],mode:mode,meterFill:null,meterText:null,meterBar:null};
+  var last=null;
+  items.forEach(function(it){
+    if(mode==="full"&&it.phase!==last){run.steps.push({kind:"brief",phase:it.phaseObj});last=it.phase;}
+    run.steps.push({kind:"item",item:it});
+  });
+  S.run=run;S.view="run";render();
+}
+function trust(){
+  var r=S.run,n=r.items.length,t=50;
+  r.results.forEach(function(x){t+=(x.score-0.5)*100/n;});
+  return Math.max(0,Math.min(100,Math.round(t)));
+}
+function updateMeter(){
+  var r=S.run,t=trust();
+  if(r.meterFill)r.meterFill.style.width=t+"%";
+  if(r.meterText)r.meterText.textContent=t+"%";
+  if(r.meterBar)r.meterBar.setAttribute("aria-valuenow",String(t));
+}
+function advance(){
+  S.run.p++;
+  if(S.run.p>=S.run.steps.length){S.view="results";}
+  render();
+}
+
+/* ---------- Views ---------- */
+
+function render(){
+  clear(app);
+  if(S.view==="intro")renderIntro();
+  else if(S.view==="run")renderRun();
+  else renderResults();
+  window.scrollTo(0,0);
+  var f=app.querySelector("[data-focus]");
+  if(f)f.focus({preventScroll:true});
+}
+
+function renderIntro(){
+  app.appendChild(h("h1",{text:"Freshman Year in Congress","tabindex":"-1","data-focus":"1"}));
+  app.appendChild(h("p",{class:"lede",text:"You’re a newly elected member of Congress. Each decision you make tests what you know about the legislative branch, from how the House and Senate are built to how a bill becomes law. Your constituents’ trust rises and falls with your answers."}));
+
+  var card=h("div",{class:"card"});
+  card.appendChild(h("h2",{text:"Choose your session"}));
+  card.appendChild(h("p",{class:"small",text:"Keep all seven phases for a full review, or uncheck any you want to skip."}));
+
+  var nameIn=h("input",{type:"text",id:"nm",autocomplete:"off",maxlength:"60"});
+  nameIn.value=S.name;
+  nameIn.addEventListener("input",function(){S.name=nameIn.value;});
+  card.appendChild(h("label",{class:"namefield","for":"nm"},["Your name (optional, shows on your results)",nameIn]));
+
+  var ul=h("ul",{class:"phases"});
+  var startBtn=h("button",{class:"btn primary",type:"button",text:"Take your seat"});
+  function refreshStart(){
+    var any=PHASES.some(function(p){return S.selected[p.id];});
+    if(any)startBtn.removeAttribute("disabled");else startBtn.setAttribute("disabled","disabled");
+  }
+  PHASES.forEach(function(p,i){
+    var cb=h("input",{type:"checkbox",id:"ph"+i});
+    cb.checked=!!S.selected[p.id];
+    cb.addEventListener("change",function(){S.selected[p.id]=cb.checked;refreshStart();});
+    var count=p.items.length+(p.items.length===1?" question":" questions");
+    ul.appendChild(h("li",null,[h("label",{"for":"ph"+i},[cb,h("span",null,[h("strong",{text:p.title}),h("small",{text:p.std+" · "+count})])])]));
+  });
+  card.appendChild(ul);
+  startBtn.addEventListener("click",function(){
+    var items=[];
+    PHASES.forEach(function(p){if(S.selected[p.id])items=items.concat(p.items);});
+    if(items.length)startRun(items,"full");
+  });
+  card.appendChild(h("div",{class:"row"},[startBtn]));
+  app.appendChild(card);
+  refreshStart();
+}
+
+function renderRun(){
+  var r=S.run,step=r.steps[r.p];
+  var total=r.items.length;
+
+  var top=h("div",{class:"top"});
+  var cnt=step.kind==="item"?"Question "+(r.results.length+1)+" of "+total:(r.mode==="practice"?"Practice round":"Next phase");
+  top.appendChild(h("span",{class:"count",text:cnt}));
+  var fill=h("span",{style:"width:"+trust()+"%"});
+  var bar=h("div",{class:"meter",role:"progressbar","aria-label":"Constituent trust","aria-valuemin":"0","aria-valuemax":"100","aria-valuenow":String(trust())},[fill]);
+  var txt=h("span",{text:trust()+"%"});
+  r.meterFill=fill;r.meterText=txt;r.meterBar=bar;
+  top.appendChild(h("div",{class:"meterbox"},[h("div",{class:"meterlabel"},[h("span",{text:"Constituent trust"}),txt]),bar]));
+  app.appendChild(top);
+
+  if(step.kind==="brief")renderBrief(step.phase);
+  else renderItem(step.item);
+}
+
+function renderBrief(p){
+  var card=h("div",{class:"card"});
+  card.appendChild(h("span",{class:"tag",text:p.std}));
+  card.appendChild(h("h2",{text:p.title,tabindex:"-1","data-focus":"1"}));
+  card.appendChild(h("p",{style:"margin-top:10px",text:p.brief}));
+  card.appendChild(h("div",{class:"row"},[h("button",{class:"btn primary",type:"button",text:"Begin",onclick:advance})]));
+  app.appendChild(card);
+}
+
+function renderItem(item){
+  var card=h("div",{class:"card"});
+  card.appendChild(h("div",null,[h("span",{class:"tag",text:item.std}),h("span",{class:"phasename",text:item.phaseObj.title})]));
+  if(item.exhibit==="maps"){card.appendChild(mapsExhibit());}
+  card.appendChild(h("p",{class:"q",text:item.q,tabindex:"-1","data-focus":"1"}));
+
+  var area=h("div");
+  var fbHolder=h("div");
+  card.appendChild(area);card.appendChild(fbHolder);
+
+  function finish(score){
+    S.run.results.push({item:item,score:score});
+    updateMeter();
+    var cls=score>=0.999?"right":(score>0?"partial":"wrong");
+    var head=score>=0.999?"Correct":(score>0?"Partly right":"Not quite");
+    var fb=h("div",{class:"fb "+cls,role:"status",tabindex:"-1"},[h("strong",{text:head}),h("p",{text:item.why})]);
+    fbHolder.appendChild(fb);
+    var last=S.run.p>=S.run.steps.length-1;
+    fbHolder.appendChild(h("div",{class:"row"},[h("button",{class:"btn primary",type:"button",text:last?"See my results":"Next",onclick:advance})]));
+    fb.focus();
+  }
+
+  if(item.type==="mc")mcComp(item,area,finish);
+  else if(item.type==="sort")sortComp(item,area,finish);
+  else orderComp(item,area,finish);
+  app.appendChild(card);
+}
+
+/* ---------- Components ---------- */
+
+function mcComp(item,area,finish){
+  var order=shuffle(item.options.map(function(_,i){return i;}));
+  var done=false;
+  var wrap=h("div",{class:"options",role:"group","aria-label":"Answer choices"});
+  var btns=[];
+  order.forEach(function(oi,k){
+    var flag=h("span",{class:"opt-flag"});
+    var b=h("button",{class:"opt",type:"button"},[h("span",{class:"opt-key","aria-hidden":"true",text:"ABCD".charAt(k)}),h("span",{class:"opt-text"},[item.options[oi],flag])]);
+    b._oi=oi;b._flag=flag;
+    b.addEventListener("click",function(){
+      if(done)return;done=true;
+      btns.forEach(function(x){
+        x.setAttribute("disabled","disabled");
+        if(x._oi===item.ans){x.classList.add("right");x._flag.textContent="Correct answer";}
+      });
+      if(oi!==item.ans){b.classList.add("wrong");flag.textContent="Your answer";}
+      finish(oi===item.ans?1:0);
+    });
+    btns.push(b);wrap.appendChild(b);
+  });
+  area.appendChild(wrap);
+}
+
+function sortComp(item,area,finish){
+  var pick={},checked=false;
+  var rowsOrder=shuffle(item.items.map(function(_,i){return i;}));
+  var rows=[];
+  var chk=h("button",{class:"btn primary",type:"button",text:"Check my answers",disabled:"disabled"});
+  rowsOrder.forEach(function(ii){
+    var it=item.items[ii];
+    var row=h("div",{class:"srow"});
+    row.appendChild(h("p",{class:"stext",text:it.t}));
+    var cats=h("div",{class:"cats",role:"group","aria-label":"Category for: "+it.t});
+    item.cats.forEach(function(c,ci){
+      var b=h("button",{class:"cat",type:"button","aria-pressed":"false",text:c});
+      b.addEventListener("click",function(){
+        if(checked)return;
+        pick[ii]=ci;
+        Array.prototype.forEach.call(cats.children,function(x,k){x.setAttribute("aria-pressed",k===ci?"true":"false");});
+        if(Object.keys(pick).length===item.items.length)chk.removeAttribute("disabled");
+      });
+      cats.appendChild(b);
+    });
+    row.appendChild(cats);
+    row._ii=ii;row._cats=cats;
+    rows.push(row);area.appendChild(row);
+  });
+  chk.addEventListener("click",function(){
+    if(checked)return;checked=true;
+    var good=0;
+    rows.forEach(function(row){
+      var it=item.items[row._ii],ok=pick[row._ii]===it.c;
+      if(ok)good++;
+      row.classList.add(ok?"right":"wrong");
+      Array.prototype.forEach.call(row._cats.children,function(x){x.setAttribute("disabled","disabled");});
+      row.appendChild(h("p",{class:"note",text:ok?"Correct: "+item.cats[it.c]:"Correct category: "+item.cats[it.c]}));
+    });
+    chk.remove();
+    finish(good/item.items.length);
+  });
+  area.appendChild(h("div",{class:"row"},[chk]));
+}
+
+function orderComp(item,area,finish){
+  var n=item.steps.length;
+  var avail=shuffle(item.steps.map(function(_,i){return i;}));
+  var seq=[],checked=false;
+  var box=h("div");
+  area.appendChild(box);
+
+  function paint(focusAvail){
+    clear(box);
+    var grid=h("div",{class:"ordergrid"});
+    var left=h("div"),right=h("div");
+    left.appendChild(h("h3",{text:"Steps to place"}));
+    var ul=h("ul",{class:"steplist"});
+    var firstEnabled=null;
+    avail.forEach(function(si){
+      var used=seq.indexOf(si)>-1;
+      var b=h("button",{class:"stepbtn",type:"button",text:item.steps[si]});
+      if(used||checked)b.setAttribute("disabled","disabled");
+      else{
+        b.addEventListener("click",function(){seq.push(si);paint(true);});
+        if(!firstEnabled)firstEnabled=b;
+      }
+      ul.appendChild(h("li",null,[b]));
+    });
+    left.appendChild(ul);
+    right.appendChild(h("h3",{text:"Your order"}));
+    if(!seq.length){right.appendChild(h("div",{class:"empty",text:"Tap the steps in the order they happen."}));}
+    else{
+      var ol=h("ol",{class:"steplist",style:"list-style:none;padding:0;margin:0"});
+      seq.forEach(function(si,k){
+        var li=h("li",{class:"seqitem"},[h("span",{class:"seqnum",text:(k+1)+"."}),h("span",{text:item.steps[si]})]);
+        if(checked)li.classList.add(si===k?"right":"wrong");
+        ol.appendChild(li);
+      });
+      right.appendChild(ol);
+    }
+    grid.appendChild(left);grid.appendChild(right);
+    box.appendChild(grid);
+
+    if(!checked){
+      var undo=h("button",{class:"btn",type:"button",text:"Undo last step",onclick:function(){seq.pop();paint(true);}});
+      var reset=h("button",{class:"btn",type:"button",text:"Start over",onclick:function(){seq=[];paint(true);}});
+      var chk=h("button",{class:"btn primary",type:"button",text:"Check my order"});
+      if(seq.length<n)chk.setAttribute("disabled","disabled");
+      if(!seq.length){undo.setAttribute("disabled","disabled");reset.setAttribute("disabled","disabled");}
+      chk.addEventListener("click",function(){
+        checked=true;
+        var good=0;seq.forEach(function(si,k){if(si===k)good++;});
+        paint(false);
+        var co=h("ol",{class:"correctorder"});
+        item.steps.forEach(function(s){co.appendChild(h("li",{text:s}));});
+        box.appendChild(h("div",{class:"note"},["Correct order:",co]));
+        finish(good/n);
+      });
+      box.appendChild(h("div",{class:"row"},[chk,undo,reset]));
+      if(focusAvail){var target=firstEnabled||chk;target.focus();}
+    }
+  }
+  paint(false);
+}
+
+/* ---------- Map exhibit ---------- */
+
+function mapsExhibit(){
+  var ex=h("div",{class:"exhibit"});
+  ex.appendChild(h("h3",{text:"Map explorer: 25 voters, 5 districts"}));
+  var body=h("div");
+  var tabs=h("div",{class:"tabs",role:"group","aria-label":"Choose a map"});
+  MAPS.forEach(function(m,i){
+    var b=h("button",{class:"tab",type:"button","aria-pressed":i===mapTab?"true":"false",text:m.name});
+    b.addEventListener("click",function(){
+      mapTab=i;
+      Array.prototype.forEach.call(tabs.children,function(x,k){x.setAttribute("aria-pressed",k===i?"true":"false");});
+      paint();
+    });
+    tabs.appendChild(b);
+  });
+  ex.appendChild(tabs);ex.appendChild(body);
+
+  function paint(){
+    clear(body);
+    var m=MAPS[mapTab];
+    body.appendChild(h("p",{class:"shape",text:m.shape}));
+    var flex=h("div",{class:"mapflex"});
+    var left=h("div");
+    var grid=h("div",{class:"vgrid",role:"img","aria-label":m.name+": "+m.shape+" Voters are labeled O for Orange or P for Purple."});
+    var hues=[205,160,85,335,250];
+    var thick="3px solid var(--ink)",thin="1px solid var(--line)";
+    for(var r=0;r<5;r++){for(var c=0;c<5;c++){
+      var d=m.d[r].charAt(c);
+      var up=(r===0)||m.d[r-1].charAt(c)!==d;
+      var lf=(c===0)||m.d[r].charAt(c-1)!==d;
+      var cell=h("div",{class:"cell"});
+      cell.style.background="hsla("+hues[+d-1]+",35%,55%,.20)";
+      cell.style.borderTop=up?thick:thin;
+      cell.style.borderLeft=lf?thick:thin;
+      if(c===4)cell.style.borderRight=thick;
+      if(r===4)cell.style.borderBottom=thick;
+      var v=VOTERS[r].charAt(c);
+      cell.appendChild(h("span",{class:"dnum",text:"D"+d}));
+      cell.appendChild(h("span",{class:"voter "+v,text:v}));
+      grid.appendChild(cell);
+    }}
+    left.appendChild(grid);
+    left.appendChild(h("p",{class:"legend"},[
+      h("span",null,[h("i",{style:"background:var(--orange)"}),"O = Orange voter"]),
+      h("span",null,[h("i",{style:"background:var(--purple)"}),"P = Purple voter"])
+    ]));
+    flex.appendChild(left);
+
+    var tally={};
+    for(var rr=0;rr<5;rr++){for(var cc=0;cc<5;cc++){
+      var dd=m.d[rr].charAt(cc);
+      tally[dd]=tally[dd]||{O:0,P:0};
+      tally[dd][VOTERS[rr].charAt(cc)]++;
+    }}
+    var t=h("table",{class:"tally"});
+    t.appendChild(h("thead",null,[h("tr",null,[h("th",{text:"District"}),h("th",{text:"Orange"}),h("th",{text:"Purple"}),h("th",{text:"Winner"})])]));
+    var tb=h("tbody");
+    var so=0,sp=0;
+    ["1","2","3","4","5"].forEach(function(k){
+      var w=tally[k].O>tally[k].P?"Orange":"Purple";
+      if(w==="Orange")so++;else sp++;
+      tb.appendChild(h("tr",null,[h("td",{text:"D"+k}),h("td",{text:String(tally[k].O)}),h("td",{text:String(tally[k].P)}),h("td",{text:w})]));
+    });
+    t.appendChild(tb);
+    var right=h("div");
+    right.appendChild(t);
+    right.appendChild(h("p",{class:"seats",text:"Seats won: Orange "+so+", Purple "+sp+" (statewide vote: Orange 60%, Purple 40%)"}));
+    flex.appendChild(right);
+    body.appendChild(flex);
+  }
+  paint();
+  return ex;
+}
+
+/* ---------- Results ---------- */
+
+function renderResults(){
+  var r=S.run,n=r.items.length,sum=0;
+  r.results.forEach(function(x){sum+=x.score;});
+  var p=pct(sum/n);
+  var practice=r.mode==="practice";
+
+  var title,msg;
+  if(practice){title="Practice round complete";msg="You answered "+p+"% of these review questions correctly this time.";}
+  else if(p>=85){title="Landslide re-election";msg="Your constituents trust you. You know the legislative branch well.";}
+  else if(p>=70){title="Re-elected";msg="You earned another term. A few topics are worth another look.";}
+  else if(p>=50){title="Too close to call";msg="You held on, but several topics need review before the next election.";}
+  else{title="Voters chose someone else this time";msg="That’s useful information. Review the topics below and run the simulation again.";}
+
+  app.appendChild(h("h1",{text:title,tabindex:"-1","data-focus":"1"}));
+  var card=h("div",{class:"card"});
+  card.appendChild(h("div",{class:"bigscore",text:p+"%"}));
+  card.appendChild(h("p",{style:"margin-top:8px",text:msg+" ("+(Math.round(sum*10)/10)+" of "+n+" points)"}));
+
+  /* by standard */
+  var by={},order=[];
+  r.results.forEach(function(x){
+    var s=x.item.std;
+    if(!by[s]){by[s]={got:0,n:0};order.push(s);}
+    by[s].got+=x.score;by[s].n++;
+  });
+  var bars=h("div",{class:"bars"});
+  order.sort().forEach(function(s){
+    var v=by[s],pc=pct(v.got/v.n);
+    var line=h("div",{class:"barline"},[h("span",{text:s+": "+STD[s]}),h("span",{text:pc+"%"})]);
+    var bar=h("div",{class:"bar"+(pc<70?" low":""),role:"img","aria-label":STD[s]+" "+pc+" percent"},[h("span",{style:"width:"+pc+"%"})]);
+    bars.appendChild(h("div",null,[line,bar]));
+  });
+  card.appendChild(h("h2",{text:"By standard"}));
+  card.appendChild(bars);
+
+  /* missed */
+  var missed=r.results.filter(function(x){return x.score<0.999;});
+  if(missed.length){
+    var rv=h("div",{class:"review"});
+    rv.appendChild(h("h2",{text:"Topics to review"}));
+    var ul=h("ul");
+    var seen={};
+    missed.forEach(function(x){
+      if(seen[x.item.review])return;seen[x.item.review]=1;
+      ul.appendChild(h("li",{text:x.item.review+" ("+x.item.std+")"}));
+    });
+    rv.appendChild(ul);
+    card.appendChild(rv);
+  }
+
+  /* copy box */
+  var lines=["Freshman Year in Congress: Legislative Branch Review"];
+  if(S.name.trim())lines.push("Name: "+S.name.trim());
+  lines.push((practice?"Practice round: ":"Score: ")+p+"% ("+(Math.round(sum*10)/10)+" of "+n+" points)");
+  order.forEach(function(s){lines.push(s+" "+STD[s]+": "+pct(by[s].got/by[s].n)+"%");});
+  if(missed.length){
+    var seen2={},names=[];
+    missed.forEach(function(x){if(!seen2[x.item.review]){seen2[x.item.review]=1;names.push(x.item.review);}});
+    lines.push("To review: "+names.join("; "));
+  }
+  var ta=h("textarea",{class:"copybox",readonly:"readonly","aria-label":"Results summary you can copy"});
+  ta.value=lines.join("\n");
+  var copyMsg=h("span",{class:"small","aria-live":"polite"});
+  var copyBtn=h("button",{class:"btn",type:"button",text:"Copy my results"});
+  copyBtn.addEventListener("click",function(){
+    ta.select();
+    var ok=false;
+    try{ok=document.execCommand("copy");}catch(e){ok=false;}
+    copyMsg.textContent=ok?"Copied.":"Select the text above and copy it.";
+  });
+  card.appendChild(h("h2",{style:"margin-top:22px",text:"Share your results"}));
+  card.appendChild(h("p",{class:"small",text:"Copy this summary to submit to your teacher."}));
+  card.appendChild(ta);
+  card.appendChild(h("div",{class:"row",style:"align-items:center"},[copyBtn,copyMsg]));
+
+  var actions=h("div",{class:"row"});
+  if(missed.length){
+    actions.appendChild(h("button",{class:"btn primary",type:"button",text:"Practice the questions I missed",onclick:function(){
+      startRun(missed.map(function(x){return x.item;}),"practice");
+    }}));
+  }
+  actions.appendChild(h("button",{class:"btn"+(missed.length?"":" primary"),type:"button",text:"Back to start",onclick:function(){S.view="intro";S.run=null;render();}}));
+  card.appendChild(actions);
+  app.appendChild(card);
+}
+
+render();
+})();
+</script>
+</body>
+</html>
